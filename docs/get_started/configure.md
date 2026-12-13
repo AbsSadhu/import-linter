@@ -91,10 +91,12 @@ Or, with multiple root packages:
   Whether to include external packages when building the import graph. Unlike root packages, external packages are
   *not* statically analyzed, so no imports from external packages will be checked. However, imports *of* external
   packages will be available for checking. Not every contract type uses this.
+  Must be `True` or `False` (case-insensitive).
   For more information, see [the Grimp build_graph documentation](https://grimp.readthedocs.io/en/latest/usage.html#grimp.build_graph). (Optional.)
 - `exclude_type_checking_imports`:
   Whether to exclude imports made in type checking guards. If this is `True`, any import made under an
   `if TYPE_CHECKING:` statement will not be added to the graph.
+  Must be `True` or `False` (case-insensitive).
   For more information, see [the Grimp build_graph documentation](https://grimp.readthedocs.io/en/latest/usage.html#grimp.build_graph). (Optional.)
 
 ## Contracts

@@ -18,6 +18,7 @@ from importlinter.application.use_cases import (
     create_report,
     _create_report_from_sources,
     _format_module_count,
+    _get_show_timings,
     _read_config_sources,
     _register_built_in_contract_types,
     lint_imports,
@@ -1516,6 +1517,94 @@ def _build_fake_graph(package_name: str) -> ImportGraph:
     )
 
     return graph
+
+
+class TestSessionBooleanOptions:
+    GRAPH_OPTIONS = ("include_external_packages", "exclude_type_checking_imports")
+
+    @pytest.mark.parametrize("option_name", GRAPH_OPTIONS)
+    @pytest.mark.parametrize(
+        "value, expected",
+        (
+            ("True", True),
+            ("true", True),
+            ("TRUE", True),
+            (True, True),
+            ("False", False),
+            ("false", False),
+            ("FALSE", False),
+            (False, False),
+        ),
+    )
+    def test_graph_option_is_parsed_like_a_boolean_field(self, option_name, value, expected):
+        builder = self._configure({option_name: value})
+
+        with console.capture():
+            result = lint_imports(no_logo=True, is_debug_mode=True)
+
+        assert result == SUCCESS
+        assert [build[option_name] for build in builder.builds] == [expected]
+
+    @pytest.mark.parametrize("option_name", GRAPH_OPTIONS)
+    @pytest.mark.parametrize("value", ("ture", "yes", "1", 1, ["True", "False"]))
+    def test_graph_option_with_an_invalid_value_is_an_error(self, option_name, value):
+        builder = self._configure({option_name: value})
+
+        with pytest.raises(InvalidUserOptions, match=rf"^Invalid value for {option_name}: "):
+            lint_imports(no_logo=True, is_debug_mode=True)
+
+        assert builder.builds == []
+
+    def test_error_message_includes_the_invalid_value(self):
+        self._configure({"exclude_type_checking_imports": "ture"})
+
+        with pytest.raises(
+            InvalidUserOptions,
+            match=re.escape(
+                "Invalid value for exclude_type_checking_imports: "
+                "Could not parse a boolean from 'ture'."
+            ),
+        ):
+            lint_imports(no_logo=True, is_debug_mode=True)
+
+    @pytest.mark.parametrize(
+        "value, expected",
+        (("True", True), ("TRUE", True), (True, True), ("false", False), (False, False)),
+    )
+    def test_show_timings_option_is_parsed_like_a_boolean_field(self, value, expected):
+        user_options = UserOptions(session_options={"show_timings": value}, contracts_options=[])
+
+        assert _get_show_timings(user_options) is expected
+
+    def test_show_timings_option_with_an_invalid_value_is_an_error(self):
+        user_options = UserOptions(session_options={"show_timings": "ture"}, contracts_options=[])
+
+        with pytest.raises(InvalidUserOptions, match="^Invalid value for show_timings: "):
+            _get_show_timings(user_options)
+
+    def _configure(self, session_options: dict[str, Any]) -> RecordingGraphBuilder:
+        graph = ImportGraph()
+        graph.add_module("mypackage")
+        builder = RecordingGraphBuilder({False: graph, True: graph})
+        reader = FakeUserOptionReader(
+            UserOptions(
+                session_options={
+                    "root_package": "mypackage",
+                    "contract_types": [
+                        "always_passes: tests.helpers.contracts.AlwaysPassesContract"
+                    ],
+                    **session_options,
+                },
+                contracts_options=[{"type": "always_passes", "name": "Contract one"}],
+            )
+        )
+        settings.configure(
+            USER_OPTION_READERS={"foo": reader},
+            GRAPH_BUILDER=builder,
+            TIMER=FakeTimer(),
+            DEFAULT_CACHE_DIR=SOME_CACHE_DIR,
+        )
+        return builder
 
 
 class TestBuildDotGraph:

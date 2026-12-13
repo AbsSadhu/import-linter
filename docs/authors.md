@@ -5,6 +5,7 @@
 ## Contributors
 
 * [Aaron Gokaslan](https://github.com/Skylion007)
+* [Abhinav Sadhu](https://github.com/AbsSadhu)
 * [Alexandre Beaufays](https://github.com/abeaufays)
 * [Amrou Bellalouna](https://github.com/shtlrs)
 * [Anthony Sottile](https://github.com/asottile)

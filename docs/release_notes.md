@@ -6,6 +6,9 @@
 * Read INI configuration files (`setup.cfg`, `.importlinter`) as UTF-8 and report unreadable configuration files with a clear error message.
 * Add support for `importlinter.toml` configuration files.
 * Speed up `forbidden` contracts with many more source modules than forbidden modules.
+* Bugfix: read `include_external_packages` and `exclude_type_checking_imports` in the same way as boolean
+  contract options, so that for example `TRUE` is no longer silently treated as false. A value that is not
+  `true` or `false` (in any case), such as `yes`, is now an error.
 
 ## 2.17 (2026-11-18)
 

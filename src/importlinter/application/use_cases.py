@@ -18,6 +18,7 @@ from rich.progress import (
 
 from ..application import rendering
 from ..domain.contract import Contract, InvalidContractOptions, registry
+from ..domain.fields import BooleanField, ValidationError
 from .output import console
 from . import output
 from .app_config import settings
@@ -705,38 +706,43 @@ def _get_include_external_packages(user_options: UserOptions) -> bool | None:
     """
     Get a boolean (or None) for the include_external_packages option in user_options.
     """
-    try:
-        include_external_packages_str = user_options.session_options["include_external_packages"]
-    except KeyError:
-        return None
-    # Cast the string to a boolean.
-    return include_external_packages_str in ("True", "true")
+    return _get_session_boolean(user_options, "include_external_packages")
 
 
 def _get_exclude_type_checking_imports(user_options: UserOptions) -> bool:
     """
     Get a boolean for the exclude_type_checking_imports option in user_options.
     """
-    try:
-        exclude_type_checking_imports_str = user_options.session_options[
-            "exclude_type_checking_imports"
-        ]
-    except KeyError:
-        return False
-    # Cast the string to a boolean.
-    return exclude_type_checking_imports_str in ("True", "true")
+    return bool(_get_session_boolean(user_options, "exclude_type_checking_imports"))
 
 
 def _get_show_timings(user_options: UserOptions) -> bool:
     """
-    Get a boolean (or None) for the show_timings option in user_options.
+    Get a boolean for the show_timings option in user_options.
+    """
+    return bool(_get_session_boolean(user_options, "show_timings"))
+
+
+def _get_session_boolean(user_options: UserOptions, option_name: str) -> bool | None:
+    """
+    Get a boolean for a session option, or None if the option isn't set.
+
+    The value is parsed in the same way as a BooleanField, so 'true' and 'false' are accepted
+    in any case. A real boolean is also accepted.
+
+    Raises:
+        InvalidUserOptions: if the value can't be parsed as a boolean.
     """
     try:
-        show_timings_str = user_options.session_options["show_timings"]
+        raw_value = user_options.session_options[option_name]
     except KeyError:
-        return False
-    # Cast the string to a boolean.
-    return show_timings_str in ("True", "true")
+        return None
+    if isinstance(raw_value, bool):
+        return raw_value
+    try:
+        return BooleanField().parse(raw_value if isinstance(raw_value, list) else str(raw_value))
+    except ValidationError as e:
+        raise InvalidUserOptions(f"Invalid value for {option_name}: {e.message}") from e
 
 
 # --- Dot graph generation ---
