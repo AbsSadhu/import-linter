@@ -6,6 +6,8 @@
 * Read INI configuration files (`setup.cfg`, `.importlinter`) as UTF-8 and report unreadable configuration files with a clear error message.
 * Add support for `importlinter.toml` configuration files.
 * Speed up `forbidden` contracts with many more source modules than forbidden modules.
+* Bugfix: allow a literal `%` in INI configuration values, which previously failed with an interpolation error.
+  As a result, `%%` is no longer treated as an escape and `%(name)s` references are no longer expanded.
 
 ## 2.17 (2026-11-18)
 

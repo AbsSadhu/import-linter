@@ -50,7 +50,8 @@ class IniFileUserOptionReader(AbstractUserOptionReader):
     section_name = "importlinter"
 
     def _read_config_filename(self, config_filename: str) -> UserOptions | None:
-        config = configparser.ConfigParser()
+        # Turn off interpolation so that a literal "%" in a value (e.g. "50% done") is kept as is.
+        config = configparser.ConfigParser(interpolation=None)
         file_contents = settings.FILE_SYSTEM.read(config_filename, encoding="utf-8")
         config.read_string(file_contents)
         if self.section_name in config.sections():

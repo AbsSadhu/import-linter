@@ -70,6 +70,27 @@ from tests.adapters.filesystem import FakeFileSystem
                 ],
             ),
         ),
+        (
+            # A literal percent sign is not treated as the start of an interpolation.
+            """
+            [importlinter]
+            foo = 100% sure
+
+            [importlinter:contract:contract-one]
+            name = Keep 50% of the code clean
+            broken_contract_guidance = Please fix 50% of these imports.
+            """,
+            UserOptions(
+                session_options={"foo": "100% sure"},
+                contracts_options=[
+                    {
+                        "id": "contract-one",
+                        "name": "Keep 50% of the code clean",
+                        "broken_contract_guidance": "Please fix 50% of these imports.",
+                    },
+                ],
+            ),
+        ),
     ),
 )
 def test_ini_file_reader(filename, contents, expected_options):
